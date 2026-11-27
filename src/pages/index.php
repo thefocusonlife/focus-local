@@ -17,7 +17,6 @@ $routeId = (int) ($id ?? 0);
  */
 if (($_GET['enter'] ?? '') === '1' && $routePage === 'index' && $routeId === 1) {
     $_SESSION['nosplash'] = true;
-
     header('Location: ' . DOC_ROOT . 'index/1');
     exit();
 }
