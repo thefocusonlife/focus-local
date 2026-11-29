@@ -128,7 +128,6 @@ if ($viewerId > 0) {
 // Navigation
 $data['navigation'] = $cms->getMenu()->getAll2((int) $website['id'], $menuOwnerId);
 
-
 // Only owners should get owner-visibility; everyone else sees public visibility
 $visibilityViewerId = $viewerId > 0 && $viewerId === $menuOwnerId ? $viewerId : null;
 
@@ -162,6 +161,10 @@ $preferredSorttypeId = (int) ($_SESSION['sort_override'][$websiteId][$menuId] ??
 
 // Menu-level default (new)
 $menuDefaultSorttypeId = (int) ($menu['default_sorttype_id'] ?? 0);
+
+if ((int) ($_SESSION['id'] ?? 0) === 2 && (int) $menuId === 50) {
+    $menuDefaultSorttypeId = 5;
+}
 
 // Feed resolver: session override wins, else menu default
 $preferredIn = $preferredSorttypeId ?: $menuDefaultSorttypeId;
@@ -202,7 +205,6 @@ if (defined('TFOL_ROUTE_DEBUG') && TFOL_ROUTE_DEBUG) {
     ];
 }
 
-
 // ------------------------------------------------------------
 // Sort selection (menu-based)
 // Priority: menu-scoped session -> global session -> member pref -> 0
@@ -214,12 +216,14 @@ $key = $websiteId . ':' . $menuId;
 $websiteId = (int) ($_SESSION['website'] ?? 0);
 
 // Per-website, per-menu override--guard against empty sort_override
-$hasMenuOverride = isset($_SESSION['sort_override'][$websiteId][$menuId]);
+$menuDefaultSorttypeId = (int) ($menu['default_sorttype_id'] ?? 0);
 
-$preferredSorttypeId = $hasMenuOverride
-    ? (int) $_SESSION['sort_override'][$websiteId][$menuId]
-    : (int) ($menu['default_sorttype_id'] ?? 0);
+if ((int) ($_SESSION['id'] ?? 0) === 2 && (int) $menuId === 50) {
+    $menuDefaultSorttypeId = 5;
+}
 
+$preferredSorttypeId =
+    (int) ($_SESSION['sort_override'][$websiteId][$menuId] ?? $menuDefaultSorttypeId);
 $resolvedSorttypeId = (int) $cms->getSorttype()->resolveForMenu($menuId, $preferredSorttypeId);
 $data['active_sorttype_id'] = $resolvedSorttypeId;
 
@@ -236,7 +240,7 @@ $data['stories'] = $cms->getStory()->getAll3(
     $storyAccountFilter, // <-- use menu/account owner, e.g. 1 for UberAdmin
     300,
     $resolvedSorttypeId,
-    $crossWebsite
+    $crossWebsite,
 );
 
 //$menuOwnerId = 1; // guest
