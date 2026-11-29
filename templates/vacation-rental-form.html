@@ -1,0 +1,639 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<style>
+  .rental-form {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .rental-form fieldset {
+    min-width: 0;
+    margin: 0 0 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid #d5d8da;
+    border-radius: 7px;
+  }
+
+  .rental-form legend {
+    width: auto;
+    padding: 0 0.4rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .rental-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+  }
+
+  .rental-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .rental-wide {
+    grid-column: 1 / -1;
+  }
+
+  .rental-form label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+  }
+
+  .rental-form input:not([type="checkbox"]),
+  .rental-form select,
+  .rental-form textarea {
+    display: block;
+    float: none;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    min-height: 40px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-size: 15px;
+  }
+
+  .rental-form textarea {
+    min-height: 110px;
+  }
+
+  .rental-form p,
+  .rental-form small {
+    line-height: 1.5;
+  }
+
+  .rental-amenities {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .rental-amenities label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: normal;
+  }
+
+  .rental-form input[type="checkbox"] {
+    float: none;
+    width: auto;
+    height: auto;
+    margin: 0;
+  }
+
+  .rental-repeat {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: #f7f8f8;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+  }
+
+  .rental-repeat .btn {
+    margin-top: 0.75rem;
+  }
+
+  .rental-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  #photo-preview {
+    display: block;
+    max-width: 320px;
+    max-height: 240px;
+    margin-top: 1rem;
+    object-fit: contain;
+  }
+
+  #photo-preview[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 700px) {
+    .rental-fields,
+    .rental-amenities {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Keep the rental form in normal vertical page flow. */
+#content > .rental-form,
+#content .rental-form > form {
+  display: block !important;
+  columns: auto !important;
+  column-count: 1 !important;
+  column-width: auto !important;
+  width: 100% !important;
+  min-width: 0;
+  max-width: 1000px;
+  float: none !important;
+  box-sizing: border-box;
+}
+
+#content > .rental-form {
+  margin: 0 auto;
+}
+
+#content .rental-form fieldset {
+  display: block;
+  float: none !important;
+  clear: both;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 1.5rem;
+  box-sizing: border-box;
+}
+
+#content .rental-form .rental-fields {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+#content .rental-form .rental-fields > *,
+#content .rental-form .rental-field {
+  float: none !important;
+  width: auto !important;
+  min-width: 0;
+  margin: 0;
+}
+
+#content .rental-form label {
+  float: none !important;
+  width: auto !important;
+}
+
+#content .rental-form input:not([type="checkbox"]),
+#content .rental-form select,
+#content .rental-form textarea {
+  display: block;
+  float: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+#content .rental-form .rental-amenities {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.5rem;
+}
+
+#content .rental-form .rental-amenities label {
+  display: flex !important;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+#content .rental-form input[type="checkbox"] {
+  position: static !important;
+  display: inline-block !important;
+  float: none !important;
+  flex: 0 0 auto;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 700px) {
+  #content .rental-form .rental-fields,
+  #content .rental-form .rental-amenities {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Remove the outer newspaper layout for this page. */
+main#content.vacation-form-page {
+  display: block !important;
+  columns: auto !important;
+  column-count: 1 !important;
+  column-width: auto !important;
+  column-rule: none !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+main#content.vacation-form-page > .rental-form {
+  display: block !important;
+  width: 100% !important;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+</style>
+
+<main class="container vacation-form-page" id="content">
+  <div class="rental-form">
+    <h1>{{ mode == 'edit' ? 'Edit Vacation Rental' : 'Add Vacation Rental' }}</h1>
+
+    <p>
+      Introduce your property and link visitors directly to its page
+      on your management website.
+    </p>
+
+    {% if failure %}
+      <div class="alert alert-danger">{{ failure|e|nl2br }}</div>
+    {% endif %}
+
+    <form method="post"
+          action="{{ doc_root }}vacation-rental-save"
+          enctype="multipart/form-data">
+
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="id" value="{{ rentalId|default(0) }}">
+
+      <fieldset>
+        <legend>Property information</legend>
+
+        {% if existingPhoto %}
+  <p>Current property photo:</p>
+
+  <img src="{{ doc_root }}{{ existingPhoto }}"
+       alt="{{ rental.photo_alt|default(rental.title) }}"
+       style="display:block; width:100%; max-width:400px;
+              height:auto; margin-bottom:1rem;">
+
+  <p>Leave the photo upload empty to keep this image.</p>
+{% endif %}
+
+        <div class="rental-fields">
+          <div class="rental-field">
+            <label for="title">Property or unit name</label>
+            <input id="title" name="title"
+                   maxlength="150" value="{{ rental.title }}" required>
+          </div>
+
+          <div class="rental-field">
+            <label for="property_type">Property type</label>
+            <select id="property_type" name="property_type" required>
+              {% for type in ['House', 'Condo', 'Apartment', 'Cabin',
+                               'Cottage', 'Townhouse', 'Studio', 'Other'] %}
+                <option value="{{ type }}"
+                  {% if rental.property_type == type %}selected{% endif %}>
+                  {{ type }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="rental-field rental-wide">
+            <label for="description">Description</label>
+            <textarea id="description" name="description"
+                      maxlength="10000" required>{{ rental.description }}</textarea>
+          </div>
+
+          {% for key, label in {
+            'city': 'City',
+            'state_region': 'State / province / region',
+            'country': 'Country',
+            'neighborhood': 'Area or neighborhood'
+          } %}
+            <div class="rental-field">
+              <label for="{{ key }}">{{ label }}</label>
+              <input id="{{ key }}" name="{{ key }}"
+                     maxlength="{{ key == 'neighborhood' ? 150 : 100 }}"
+                     value="{{ attribute(rental, key) }}"
+                     {% if key != 'neighborhood' %}required{% endif %}>
+            </div>
+          {% endfor %}
+
+          <div class="rental-field">
+            <label for="management_company">Management company</label>
+            <input id="management_company" name="management_company"
+                   maxlength="150"
+                   value="{{ rental.management_company }}" required>
+          </div>
+
+          <div class="rental-field">
+            <label for="property_url">Direct website link for this unit</label>
+            <input type="url" id="property_url" name="property_url"
+                   maxlength="2048" placeholder="https://..."
+                   value="{{ rental.property_url }}" required>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Capacity and sleeping arrangements</legend>
+
+        <div class="rental-fields">
+          <div class="rental-field">
+            <label for="bedrooms">Bedrooms — use 0 for a studio</label>
+            <input type="number" id="bedrooms" name="bedrooms"
+                   min="0" max="100" step="1"
+                   value="{{ rental.bedrooms }}" required>
+          </div>
+
+          <div class="rental-field">
+            <label for="bathrooms">Bathrooms</label>
+            <input type="number" id="bathrooms" name="bathrooms"
+                   min="0" max="100" step="0.5"
+                   value="{{ rental.bathrooms }}" required>
+          </div>
+
+          <div class="rental-field">
+            <label for="sleeps_max">Maximum overnight guests</label>
+            <input type="number" id="sleeps_max" name="sleeps_max"
+                   min="1" max="200" step="1"
+                   value="{{ rental.sleeps_max }}" required>
+          </div>
+        </div>
+
+        <p>Add one row for each bed type in a sleeping space.</p>
+
+        <div id="bed-rows"></div>
+
+        <button type="button" id="add-bed" class="btn btn-secondary">
+          Add Sleeping Arrangement
+        </button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Amenities</legend>
+
+        <div class="rental-amenities">
+          {% for key, label in amenities %}
+            <label>
+              <input type="checkbox" name="amenity_{{ key }}" value="1"
+                {% if attribute(rental, 'amenity_' ~ key)|default(0) %}
+                  checked
+                {% endif %}>
+              {{ label }}
+            </label>
+          {% endfor %}
+        </div>
+
+        <p>
+          Use the description to explain shared amenities,
+          kitchen facilities, or pet restrictions.
+        </p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Property photo</legend>
+
+        <div class="rental-fields">
+          <div class="rental-field">
+            <label for="photo">
+              {{ existingPhoto ? 'Replace photo — optional' : 'One property photo' }}
+            </label>
+            <input type="file" id="photo" name="photo"
+                   accept="image/jpeg,image/png,image/webp">
+            <small>
+              Maximum 5 MB. A photo is required when publishing.
+              After a validation error, please select the photo again.
+            </small>
+          </div>
+
+          <div class="rental-field">
+            <label for="photo_alt">Short description of the photo</label>
+            <input id="photo_alt" name="photo_alt" maxlength="255"
+                   value="{{ rental.photo_alt }}">
+          </div>
+        </div>
+
+        <img id="photo-preview" alt="Selected property photo preview" hidden>
+      </fieldset>
+
+      <fieldset>
+        <legend>Seasons and reference rates</legend>
+
+        <div class="rental-fields">
+          <div class="rental-field">
+            <label for="currency">Currency</label>
+            <select id="currency" name="currency">
+              {% for code in ['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'NZD', 'MXN'] %}
+                <option value="{{ code }}"
+                  {% if rental.currency == code %}selected{% endif %}>
+                  {{ code }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <p>
+          Add dated periods such as High Season, Mid Season, Off Season,
+          or Christmas Week. Dates include both the first and last night.
+          Periods must not overlap.
+        </p>
+
+        <p>
+          Enter the manager’s actual reference amounts. Leave unavailable
+          amounts blank. Weekly means seven nights; choose the basis
+          for any monthly amount.
+        </p>
+
+        <div id="rate-rows"></div>
+
+        <button type="button" id="add-rate" class="btn btn-secondary">
+          Add Season / Rate Period
+        </button>
+
+        <div class="rental-field" style="margin-top: 1rem;">
+          <label for="rate_notes">General rate notes</label>
+          <textarea id="rate_notes" name="rate_notes"
+                    maxlength="5000">{{ rental.rate_notes }}</textarea>
+        </div>
+
+        <p>
+          Visitors will be directed to your website to confirm current
+          rates, fees, taxes, availability, and booking terms.
+        </p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Listing status</legend>
+
+        <div class="rental-field">
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <option value="draft"
+              {% if rental.status == 'draft' %}selected{% endif %}>
+              Draft — visible only in management
+            </option>
+            <option value="published"
+              {% if rental.status == 'published' %}selected{% endif %}>
+              Published — available for public display
+            </option>
+          </select>
+        </div>
+      </fieldset>
+
+      <div class="rental-actions">
+        <button type="submit" class="btn btn-primary">Save Rental</button>
+        <a href="{{ doc_root }}index/21" class="btn btn-secondary">
+          Back to Vacation Rentals
+        </a>
+      </div>
+    </form>
+  </div>
+</main>
+
+<template id="bed-template">
+  <div class="rental-repeat">
+    <div class="rental-fields">
+      <label>Sleeping space
+        <input data-field="space_name" maxlength="100"
+               placeholder="Bedroom 1 or Living room" required>
+      </label>
+      <label>Bed type
+        <select data-field="bed_type">
+          {% for type in ['King', 'Queen', 'Double', 'Twin', 'Bunk bed',
+                           'Sofa bed', 'Futon', 'Other'] %}
+            <option value="{{ type }}">{{ type }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Number of beds / bunk units
+        <input type="number" data-field="quantity"
+               min="1" max="100" value="1" required>
+      </label>
+    </div>
+    <button type="button" class="btn btn-secondary remove-row">Remove</button>
+  </div>
+</template>
+
+<template id="rate-template">
+  <div class="rental-repeat">
+    <div class="rental-fields">
+      <label>Season / period name
+        <input data-field="season_name" maxlength="100"
+               placeholder="High Season" required>
+      </label>
+      <label>First night
+        <input type="date" data-field="start_date" required>
+      </label>
+      <label>Last night
+        <input type="date" data-field="end_date" required>
+      </label>
+      <label>Nightly amount
+        <input type="number" data-field="nightly_rate"
+               min="0.01" max="99999999.99" step="0.01">
+      </label>
+      <label>Weekly amount — 7 nights
+        <input type="number" data-field="weekly_rate"
+               min="0.01" max="99999999.99" step="0.01">
+      </label>
+      <label>Monthly amount
+        <input type="number" data-field="monthly_rate"
+               min="0.01" max="99999999.99" step="0.01">
+      </label>
+      <label>Monthly basis
+        <select data-field="monthly_basis">
+          <option value="28_nights">28 nights</option>
+          <option value="30_nights">30 nights</option>
+          <option value="calendar_month">Calendar month</option>
+        </select>
+      </label>
+      <label>Minimum stay — nights
+        <input type="number" data-field="minimum_nights"
+               min="1" max="365" value="1" required>
+      </label>
+      <label class="rental-wide">Period notes
+        <input data-field="notes" maxlength="500"
+               placeholder="Weekend differences or other conditions">
+      </label>
+    </div>
+    <button type="button" class="btn btn-secondary remove-row">Remove</button>
+  </div>
+</template>
+
+<script>
+(function () {
+  const initialBeds = {{ beds|json_encode(
+    constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP')
+    b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT')
+  )|raw }};
+
+  const initialRates = {{ rates|json_encode(
+    constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP')
+    b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT')
+  )|raw }};
+
+  let bedIndex = 0;
+  let rateIndex = 0;
+
+  function addRow(kind, values) {
+    const container = document.getElementById(kind + '-rows');
+
+    if (container.children.length >= (kind === 'bed' ? 50 : 40)) {
+      return;
+    }
+
+    const index = kind === 'bed' ? bedIndex++ : rateIndex++;
+    const group = kind === 'bed' ? 'beds' : 'rates';
+    const fragment = document.getElementById(kind + '-template')
+      .content.cloneNode(true);
+
+    const row = fragment.firstElementChild;
+
+    row.querySelectorAll('[data-field]').forEach(function (input) {
+      const field = input.dataset.field;
+      input.name = group + '[' + index + '][' + field + ']';
+
+      if (values && values[field] !== undefined && values[field] !== null) {
+        input.value = values[field];
+      }
+    });
+
+    row.querySelector('.remove-row').addEventListener('click', function () {
+      row.remove();
+    });
+
+    container.appendChild(fragment);
+  }
+
+  document.getElementById('add-bed').addEventListener('click', function () {
+    addRow('bed', {});
+  });
+
+  document.getElementById('add-rate').addEventListener('click', function () {
+    addRow('rate', {});
+  });
+
+  Object.values(initialBeds).forEach(function (row) {
+    addRow('bed', row);
+  });
+
+  Object.values(initialRates).forEach(function (row) {
+    addRow('rate', row);
+  });
+
+  let previewUrl = null;
+
+  document.getElementById('photo').addEventListener('change', function () {
+    const preview = document.getElementById('photo-preview');
+
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
+
+    preview.hidden = true;
+    preview.removeAttribute('src');
+
+    if (this.files && this.files[0]) {
+      previewUrl = URL.createObjectURL(this.files[0]);
+      preview.src = previewUrl;
+      preview.hidden = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

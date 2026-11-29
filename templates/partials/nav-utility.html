@@ -7,12 +7,18 @@
 
     {# Identity #}
     <span class="icon-user"></span>
+{% if is_logged_in %}
+    {% set identity_website_id =
+        website.id|default(session.website|default(1)) %}
 
-    {% if is_logged_in %}
-        <a href="{{ doc_root }}member/{{ member_id }}">
-            {{ session.forename|default('Member') }}
-        </a>
-    {% else %}
+    {% set identity_path = identity_website_id == 21
+        ? 'index/21'
+        : 'member/' ~ member_id %}
+
+    <a href="{{ doc_root }}{{ identity_path }}">
+        {{ session.forename|default('Member') }}
+    </a>
+{% else %}
         <a href="{{ doc_root }}index/{{ website.id|default(1) }}?from_sws=1&amp;sorttype_id=1">
             Guest
         </a>

@@ -23,7 +23,7 @@
 		line-height: 1.5;
 	}
 
-  {% if website.id in [44, 51] %}
+  {% if website.id in [21, 44, 51] %}
     #content > .alert {
         grid-column: 1 / -1;
         width: 100%;
@@ -52,9 +52,204 @@
 			</div>
 		{% endif %}
 
-		{% if website.id != 51 %}
+		{% if website.id not in [21, 51] %}
       {{ include('story-summaries.html') }}
     {% endif %}
+
+    {% if isVacationRentals|default(false) %}
+  <style>
+    .vacation-home {
+      grid-column: 1 / -1;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .vacation-intro {
+      margin-bottom: 1.5rem;
+    }
+
+    .vacation-intro h1 {
+      margin: 0 0 0.75rem;
+    }
+
+    .vacation-home p {
+      line-height: 1.5;
+    }
+
+    .vacation-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .vacation-card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 1.25rem;
+      background: #f7f8f8;
+      border: 1px solid #d5d8da;
+      border-radius: 7px;
+      box-sizing: border-box;
+    }
+
+    .vacation-card h2 {
+      margin: 0 0 0.65rem;
+    }
+
+    .vacation-card .vacation-action {
+      margin-top: auto;
+      padding-top: 0.75rem;
+    }
+
+    .vacation-card ul {
+      padding-left: 1.25rem;
+      line-height: 1.5;
+    }
+
+    .vacation-listings {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border: 1px solid #d5d8da;
+      border-radius: 7px;
+    }
+
+    .vacation-listings h2 {
+      margin-top: 0;
+    }
+
+    @media (max-width: 1000px) {
+      .vacation-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .vacation-cards {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    #content .vacation-home .vacation-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 600px) {
+      #content .vacation-home .vacation-cards {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+  </style>
+
+  <section class="vacation-home" aria-labelledby="vacation-heading">
+    <header class="vacation-intro">
+      <h1 id="vacation-heading">Vacation Rentals</h1>
+
+      <p>
+        Discover places to stay and explore what each property offers.
+        Compare sleeping arrangements, amenities, and reference rates,
+        then visit the property manager’s website for more information
+        and reservations.
+      </p>
+    </header>
+
+    <div class="vacation-cards">
+      <article class="vacation-card">
+        <h2>Find a Vacation Rental</h2>
+
+        <p>
+          Find a place that suits your plans, whether you are looking
+          for a short getaway, a week away, or a longer stay.
+        </p>
+
+        <p>
+          Listings will include one property photo, location,
+          bedrooms, sleeping arrangements, maximum guests,
+          amenities, and seasonal reference rates.
+        </p>
+
+        <div class="vacation-action">
+          <a href="{{ doc_root }}vacation-rental-browse"
+            class="btn btn-primary">
+               Rentals
+          </a>
+        </div>
+      </article>
+
+      <article class="vacation-card">
+        <h2>List Your Property</h2>
+
+        <p>
+          Introduce your rental to TFOL visitors with a concise
+          property listing and a direct link to its page on your
+          management website.
+        </p>
+
+        <p>
+          Property information and seasonal rates will be entered
+          through a rental submission form.
+        </p>
+
+        <div class="vacation-action">
+          <a href="{{ doc_root }}vacation-rental-add" class="btn btn-primary">
+            Add a Rental
+          </a>
+        </div>
+      </article>
+
+      <article class="vacation-card">
+        <h2>Manage My Rentals</h2>
+
+        <p>
+          Keep your property descriptions, photo, amenities,
+          sleeping arrangements, and reference rates up to date.
+        </p>
+
+        <p>
+          Authorized members will be able to maintain the rentals
+          assigned to their account.
+        </p>
+
+        <div class="vacation-action">
+
+        {% if canManageVacationRentals|default(false) %}
+            <a href="{{ doc_root }}vacation-rental-manage?website=21"
+              class="btn btn-primary">
+                Manage My Rentals
+            </a>
+        {% else %}
+          <p><em>Rental management requires an authorized account.</em></p>
+        {% endif %}
+
+        </div>
+      </article>
+
+      <article class="vacation-card">
+        <h2>About This Directory</h2>
+
+        <p>
+          The Focus on Vacation Rentals helps visitors discover
+          properties and connect with their managers.
+        </p>
+
+        <ul>
+          <li>Browse property information within TFOL.</li>
+          <li>Review reference rates and seasonal information.</li>
+          <li>Follow the link to the manager’s unit page.</li>
+          <li>Confirm availability and arrange your stay there.</li>
+        </ul>
+
+        <p>
+          Reservations and payments are handled through the
+          property manager’s website.
+        </p>
+      </article>
+    </div>
+
+  </section>
+{% endif %}
 
 
 		{% if isChessClub %}

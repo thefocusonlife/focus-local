@@ -1,0 +1,243 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<style>
+  main#content.vacation-manage-page {
+    display: block !important;
+    columns: auto !important;
+    column-count: 1 !important;
+    column-width: auto !important;
+    column-rule: none !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  .vacation-manage {
+    display: block;
+    width: 100%;
+    max-width: 1000px;
+    min-width: 0;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  .vacation-manage h1 {
+    margin-bottom: 0.75rem;
+  }
+
+  .vacation-manage p {
+    line-height: 1.5;
+  }
+
+  .vacation-manage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1rem 0 1.5rem;
+  }
+
+  .vacation-manage-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .vacation-manage-card {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 1.25rem;
+    min-width: 0;
+    padding: 1.25rem;
+    background: #f7f8f8;
+    border: 1px solid #d5d8da;
+    border-radius: 7px;
+    box-sizing: border-box;
+  }
+
+  .vacation-manage-photo {
+    display: block;
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    border-radius: 5px;
+  }
+
+  .vacation-manage-no-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 170px;
+    background: #e5e9e9;
+    border-radius: 5px;
+    color: #555;
+  }
+
+  .vacation-manage-details {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .vacation-manage-details h2 {
+    margin: 0 0 0.5rem;
+  }
+
+  .vacation-manage-details p {
+    margin: 0 0 0.65rem;
+  }
+
+  .vacation-manage-status {
+    display: inline-block;
+    margin-bottom: 0.75rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .vacation-manage-status-draft {
+    background: #fff1cc;
+    color: #654b00;
+  }
+
+  .vacation-manage-status-published {
+    background: #dcefe1;
+    color: #215c33;
+  }
+
+  .vacation-manage-status-other {
+    background: #e5e7eb;
+    color: #374151;
+  }
+
+  .vacation-manage-empty {
+    padding: 1.25rem;
+    border: 1px solid #d5d8da;
+    border-radius: 7px;
+  }
+
+  @media (max-width: 650px) {
+    .vacation-manage-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .vacation-manage-photo {
+      height: auto;
+      max-height: 300px;
+      object-fit: contain;
+    }
+  }
+</style>
+
+<main class="container vacation-manage-page" id="content">
+  <div class="vacation-manage">
+    <h1>Manage My Rentals</h1>
+
+    {% if isRentalAdmin %}
+      <p>
+        You are viewing all vacation rentals on this website,
+        including drafts.
+      </p>
+    {% else %}
+      <p>
+        Review and edit the vacation rentals assigned to your account.
+      </p>
+    {% endif %}
+
+    {% if success %}
+      <div class="alert alert-success">{{ success|e|nl2br }}</div>
+    {% endif %}
+
+    {% if failure %}
+      <div class="alert alert-danger">{{ failure|e|nl2br }}</div>
+    {% endif %}
+
+    <div class="vacation-manage-actions">
+      <a href="{{ doc_root }}vacation-rental-add"
+         class="btn btn-primary">
+        Add a Rental
+      </a>
+
+      <a href="{{ doc_root }}index/21"
+         class="btn btn-secondary">
+        Back to Vacation Rentals
+      </a>
+    </div>
+
+    {% if rentals is empty %}
+      <div class="vacation-manage-empty">
+        <p>No vacation rentals are currently assigned to this view.</p>
+        <p>Use Add a Rental to create your first listing.</p>
+      </div>
+    {% else %}
+      <p>
+        {{ rentals|length }}
+        {{ rentals|length == 1 ? 'rental' : 'rentals' }}
+      </p>
+
+      <div class="vacation-manage-list">
+        {% for rental in rentals %}
+          <article class="vacation-manage-card">
+            <div>
+              {% if rental.photo_file %}
+                <img
+                  src="{{ doc_root }}{{ rental.photo_file }}"
+                  alt="{{ rental.photo_alt ?: rental.title }}"
+                  class="vacation-manage-photo"
+                  loading="lazy"
+                >
+              {% else %}
+                <div class="vacation-manage-no-photo">
+                  No photo uploaded
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="vacation-manage-details">
+              <h2>{{ rental.title }}</h2>
+
+              {% set status_class =
+                rental.status == 'published'
+                  ? 'published'
+                  : (rental.status == 'draft' ? 'draft' : 'other')
+              %}
+
+              <span class="vacation-manage-status vacation-manage-status-{{ status_class }}">
+                {{ rental.status|capitalize }}
+              </span>
+
+              <p>
+                {{ rental.city }}, {{ rental.state_region }}
+                · {{ rental.country }}
+              </p>
+
+              <p>
+                {{ rental.bedrooms }}
+                {{ rental.bedrooms == 1 ? 'bedroom' : 'bedrooms' }}
+                · {{ rental.bathrooms }} bathrooms
+                · Maximum {{ rental.sleeps_max }} guests
+              </p>
+
+              {% if isRentalAdmin %}
+                <p>
+                  <small>Managing member ID: {{ rental.member_id }}</small>
+                </p>
+              {% endif %}
+
+              <p>
+                <small>
+                  Last updated:
+                  {{ rental.updated|date('M j, Y, g:i A') }}
+                </small>
+              </p>
+
+              <a href="{{ doc_root }}vacation-rental-edit/{{ rental.id }}"
+                 class="btn btn-primary">
+                Edit Rental
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

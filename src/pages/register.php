@@ -99,6 +99,10 @@ if (!$website) {
 }
 
 $member = []; // Initialize member array
+$postedCompanyName = $_POST['company_name'] ?? '';
+
+$companyName =
+    (int) $website['id'] === 21 && is_string($postedCompanyName) ? trim($postedCompanyName) : '';
 $errors = [];
 $agegroups = [];
 $plans = []; // Initialize errors array
@@ -140,6 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $data['values'] = [
             'forename' => trim((string) ($_POST['forename'] ?? '')),
+            'company_name' => $companyName,
             'surname' => trim((string) ($_POST['surname'] ?? '')),
             'email' => trim((string) ($_POST['email'] ?? '')),
             'plan' => (string) ($_POST['plan'] ?? ''),
@@ -298,6 +303,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $params = [
         'website' => $websiteId,
+        'company_name' => $websiteId === 21 ? $companyName : null,
         'forename' => trim((string) ($_POST['forename'] ?? '')),
         'surname' => trim((string) ($_POST['surname'] ?? '')),
         'password' => (string) ($_POST['password'] ?? ''),
@@ -343,6 +349,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $errors['policy_accept'] = $policyAccepted
         ? ''
         : 'You must confirm your age and accept the Terms of Use and Privacy Policy.';
+    if ($websiteId === 21) {
+        $errors['company_name'] = Validate::isText($companyName, 1, 150)
+            ? ''
+            : 'Company name must be 1–150 characters.';
+    }
+
     // After you finish populating $errors from all validations
     $hasErrors = false;
     foreach ($errors as $msg) {
@@ -358,6 +370,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $data['values'] = [
             'forename' => $params['forename'] ?? '',
+            'company_name' => $companyName,
             'surname' => $params['surname'] ?? '',
             'email' => $params['email_master'] ?? '',
             'plan' => (string) ($_POST['plan'] ?? ''),
@@ -391,6 +404,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($masterUserId <= 0) {
                 $masterParams = $params;
                 $masterParams['website'] = 1;
+                $masterParams['company_name'] = null;
                 $masterParams['email'] = $emailBase;
                 $masterParams['email_master'] = $emailBase;
                 $masterParams['email_verified'] = 0;
@@ -434,6 +448,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $data['values'] = [
                 'forename' => $params['forename'] ?? '',
+                'company_name' => $companyName,
                 'surname' => $params['surname'] ?? '',
                 'email' => $params['email_master'] ?? '',
                 'plan' => (string) ($_POST['plan'] ?? ''),
@@ -467,6 +482,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['flash_failure'] = 'Registration failed. Please try again.';
         unset($_SESSION['register_submit_lock']);
         tfol_redirect(DOC_ROOT . 'index/' . $websiteId, 303);
+    }
+
+    /*
+     * Website 21 only: create a pending rental manager record.
+     * Approval is required before the member can add rentals.
+     */
+    $vrManagerSetupFailed = false;
+
+    if ((int) $params['website'] === 21) {
+        try {
+            $vrMemberId = (int) $cms->getMember()->getIdByEmail($emailForLogin);
+
+            if ($vrMemberId <= 0) {
+                throw new RuntimeException('Could not resolve the vacation rental member ID.');
+            }
+
+            $vrMember = $cms->getMember()->get($vrMemberId);
+
+            if (!$vrMember || (int) ($vrMember['website'] ?? 0) !== 21) {
+                throw new RuntimeException('Vacation rental member website mismatch.');
+            }
+
+            $cms->getDb()->runSql(
+                "INSERT INTO vacation_rental_manager (
+                website_id,
+                member_id,
+                company_name,
+                status
+             ) VALUES (
+                :website_id,
+                :member_id,
+                :company_name,
+                'pending'
+             )
+             ON DUPLICATE KEY UPDATE id = id",
+                [
+                    'website_id' => 21,
+                    'member_id' => $vrMemberId,
+                    'company_name' => $companyName,
+                ],
+            );
+        } catch (\Throwable $e) {
+            $vrManagerSetupFailed = true;
+
+            error_log('[REGISTER VR] Pending manager setup failed: ' . $e->getMessage());
+        }
     }
 
     // SUCCESS: create email verification token + send mail

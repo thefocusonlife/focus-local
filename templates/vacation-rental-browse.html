@@ -1,0 +1,435 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<style>
+  main#content.vacation-browse-page {
+    display: block !important;
+    columns: auto !important;
+    column-count: 1 !important;
+    column-width: auto !important;
+    column-rule: none !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  .vr-browse {
+    width: 100%;
+    max-width: 1100px;
+    min-width: 0;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  .vr-browse p {
+    line-height: 1.5;
+  }
+
+  #content .vr-filters {
+    display: block !important;
+    columns: auto !important;
+    float: none !important;
+    width: 100%;
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    background: #f7f8f8;
+    border: 1px solid #d5d8da;
+    border-radius: 7px;
+    box-sizing: border-box;
+  }
+
+  .vr-filter-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  #content .vr-filters label {
+    display: flex;
+    flex-direction: column;
+    float: none !important;
+    width: auto !important;
+    min-width: 0;
+    gap: 0.4rem;
+    font-weight: 600;
+  }
+
+  #content .vr-filters input,
+  #content .vr-filters select {
+    display: block;
+    float: none !important;
+    width: 100% !important;
+    min-width: 0;
+    height: auto;
+    min-height: 40px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+
+  .vr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .vr-results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    margin: 1rem 0 2rem;
+  }
+
+  .vr-property {
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid #d5d8da;
+    border-radius: 7px;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+
+  .vr-property-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .vr-property-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 5px;
+  }
+
+  .vr-property h2 {
+    margin-top: 0;
+  }
+
+  .vr-property summary {
+    cursor: pointer;
+    padding: 0.75rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .vr-amenities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vr-amenities li {
+    padding: 0.3rem 0.65rem;
+    background: #edf2f2;
+    border-radius: 4px;
+  }
+
+  .vr-rate-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .vr-browse .vr-rate-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+  }
+
+  .vr-browse .vr-rate-table th,
+  .vr-browse .vr-rate-table td {
+    padding: 0.65rem;
+    border: 1px solid #d5d8da;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .vr-rate-table th {
+    background: #f0f3f3;
+  }
+
+  .vr-rate-note {
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 700px) {
+    .vr-filter-fields,
+    .vr-property-top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<main class="container vacation-browse-page" id="content">
+  <div class="vr-browse">
+    <h1>Browse Vacation Rentals</h1>
+
+    <p>
+      Explore places to stay, then visit the property manager’s website
+      for current availability and reservations.
+    </p>
+
+    <a href="{{ doc_root }}index/21">Back to Vacation Rentals</a>
+
+    <form method="get"
+          action="{{ doc_root }}vacation-rental-browse"
+          class="vr-filters">
+
+      <div class="vr-filter-fields">
+        <label>
+          Location
+          <input name="location"
+                 value="{{ filters.location }}"
+                 maxlength="100"
+                 placeholder="City, region, or neighborhood">
+        </label>
+
+        <label>
+          Number of guests
+          <input type="number" name="guests"
+                 min="1" max="200"
+                 value="{{ filters.guests }}"
+                 placeholder="Any">
+        </label>
+
+        <label>
+          Minimum bedrooms
+          <select name="bedrooms">
+            <option value="">Any</option>
+            {% for count in 0..10 %}
+              <option value="{{ count }}"
+                {% if filters.bedrooms is not same as('')
+                      and filters.bedrooms == count %}selected{% endif %}>
+                {{ count == 0 ? '0 — includes studios' : count ~ '+' }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          Required amenity
+          <select name="amenity">
+            <option value="">Any</option>
+            {% for key, label in amenities %}
+              <option value="{{ key }}"
+                {% if filters.amenity == key %}selected{% endif %}>
+                {{ label }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <div class="vr-actions">
+        <button type="submit" class="btn btn-primary">
+          Find Rentals
+        </button>
+
+        <a href="{{ doc_root }}vacation-rental-browse"
+           class="btn btn-secondary">
+          Clear Filters
+        </a>
+      </div>
+    </form>
+
+    {% if rentals is empty %}
+      <p>
+        No published rentals match your selection.
+        Try clearing the filters or check back as properties are added.
+      </p>
+    {% else %}
+      <p>
+        {{ rentals|length }}
+        {{ rentals|length == 1 ? 'rental' : 'rentals' }}
+        {% if hasMore %}shown. Narrow your filters to see more specific results.{% endif %}
+      </p>
+
+      <div class="vr-results">
+        {% for rental in rentals %}
+          <article class="vr-property">
+            <div class="vr-property-top">
+              <div>
+                {% if rental.photo_file %}
+                  <img src="{{ doc_root }}{{ rental.photo_file }}"
+                       alt="{{ rental.photo_alt ?: rental.title }}"
+                       class="vr-property-photo"
+                       loading="lazy">
+                {% endif %}
+              </div>
+
+              <div>
+                <h2>{{ rental.title }}</h2>
+
+                <p>
+                  {{ rental.city }}, {{ rental.state_region }}
+                  · {{ rental.country }}
+                  {% if rental.neighborhood %}
+                    <br>{{ rental.neighborhood }}
+                  {% endif %}
+                </p>
+
+                <p>
+                  {{ rental.property_type }}
+                  · {{ rental.bedrooms }}
+                  {{ rental.bedrooms == 1 ? 'bedroom' : 'bedrooms' }}
+                  · {{ rental.bathrooms }} bathrooms
+                  <br>
+                  <strong>Maximum {{ rental.sleeps_max }} guests</strong>
+                </p>
+
+                <p>{{ rental.description|e|nl2br }}</p>
+
+                <p>Managed by {{ rental.management_company }}</p>
+
+                {% if rental.manager_url %}
+                  <a href="{{ rental.manager_url }}"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     class="btn btn-primary">
+                    View Property on Manager’s Website
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+
+            <details>
+              <summary>Sleeping Arrangements and Amenities</summary>
+
+              <h3>Sleeping arrangements</h3>
+
+              <ul>
+                {% for bed in rental.beds %}
+                  <li>
+                    {{ bed.space_name }}:
+                    {{ bed.quantity }} × {{ bed.bed_type }}
+                    {% if bed.bed_type == 'Bunk bed' %}
+                      {{ bed.quantity == 1 ? 'unit' : 'units' }}
+                    {% endif %}
+                  </li>
+                {% else %}
+                  <li>See the manager’s website for sleeping arrangements.</li>
+                {% endfor %}
+              </ul>
+
+              <h3>Amenities</h3>
+
+              <ul class="vr-amenities">
+                {% for label in rental.amenity_labels %}
+                  <li>{{ label }}</li>
+                {% else %}
+                  <li>See the manager’s website for amenities.</li>
+                {% endfor %}
+              </ul>
+            </details>
+
+            <details>
+              <summary>Seasons and Reference Rates</summary>
+
+              {% if rental.rates is not empty %}
+                <div class="vr-rate-scroll"
+                     tabindex="0"
+                     role="region"
+                     aria-label="Seasonal rates for {{ rental.title }}">
+                  <table class="vr-rate-table">
+                    <caption>
+                      Reference rates in {{ rental.currency }}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Season / Nights</th>
+                        <th scope="col">Nightly</th>
+                        <th scope="col">Weekly<br>7 nights</th>
+                        <th scope="col">Monthly</th>
+                        <th scope="col">Minimum stay</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {% for rate in rental.rates %}
+                        <tr>
+                          <th scope="row">
+                            {{ rate.season_name }}<br>
+                            {{ rate.start_date|date('M j, Y') }}
+                            – {{ rate.end_date|date('M j, Y') }}
+                          </th>
+
+                          <td>
+                            {{ rate.nightly_rate is not null
+                              ? rate.nightly_rate|number_format(2, '.', ',')
+                              : 'See manager' }}
+                          </td>
+
+                          <td>
+                            {{ rate.weekly_rate is not null
+                              ? rate.weekly_rate|number_format(2, '.', ',')
+                              : 'See manager' }}
+                          </td>
+
+                          <td>
+                            {% if rate.monthly_rate is not null %}
+                              {{ rate.monthly_rate|number_format(2, '.', ',') }}
+                              <br>
+                              {% if rate.monthly_basis == 'calendar_month' %}
+                                Calendar month
+                              {% elseif rate.monthly_basis == '30_nights' %}
+                                30 nights
+                              {% else %}
+                                28 nights
+                              {% endif %}
+                            {% else %}
+                              See manager
+                            {% endif %}
+                          </td>
+
+                          <td>
+                            {{ rate.minimum_nights }}
+                            {{ rate.minimum_nights == 1 ? 'night' : 'nights' }}
+                          </td>
+                        </tr>
+
+                        {% if rate.notes %}
+                          <tr>
+                            <td colspan="5">{{ rate.notes|e|nl2br }}</td>
+                          </tr>
+                        {% endif %}
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              {% else %}
+                <p>
+                  Visit the manager’s website for current rates.
+                </p>
+              {% endif %}
+
+              {% if rental.rate_notes %}
+                <p>{{ rental.rate_notes|e|nl2br }}</p>
+              {% endif %}
+
+              {% if rental.rates_updated_at %}
+                <p class="vr-rate-note">
+                  Rates updated:
+                  {{ rental.rates_updated_at|date('M j, Y') }}
+                </p>
+              {% endif %}
+
+              <p class="vr-rate-note">
+                Reference rates supplied by the property manager.
+                Rates may vary by dates and length of stay.
+                See the manager’s website for current pricing,
+                fees, taxes, availability, and booking terms.
+                Dates shown include both the first and last night.
+              </p>
+            </details>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

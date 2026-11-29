@@ -115,7 +115,7 @@ if (!empty($_SESSION['flash_notice'])) {
 } elseif (!empty($_SESSION['flash_failure'])) {
     $data['failure'] = (string) $_SESSION['flash_failure'];
     unset($_SESSION['flash_failure']);
-} elseif ((int) $websiteId !== 51) {
+} elseif (!in_array((int) $websiteId, [21, 51], true)) {
     $guide = $cms->getQuickguide()->getOne($websiteId);
     if (!empty($guide['guidetext'])) {
         $data['success'] = $guide['guidetext'];
@@ -391,6 +391,20 @@ if ($data['isChessClub']) {
     $data['chessCommunityItems'] = $chessCommunityStmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
+/**
+ * Vacation Rentals module for website 21.
+ * Listing data will be connected after the rental tables are created.
+ */
+$data['isVacationRentals'] = $websiteId === 21;
+$data['canManageVacationRentals'] = false;
+
+if ($data['isVacationRentals']) {
+    require_once APP_ROOT . '/src/security/vacation-rental-access.php';
+
+    $rentalAccess = vacationRentalAccess($cms);
+
+    $data['canManageVacationRentals'] = $rentalAccess['can_manage'];
+}
 /**
  * Navigation.
  */

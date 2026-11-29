@@ -123,8 +123,8 @@ if ($role !== 'guest') {
             exit();
         }
 
-        if ($sessionWebsiteId === 51) {
-            redirect('index/51');
+        if (in_array($sessionWebsiteId, [21, 51], true)) {
+            redirect('index/' . $sessionWebsiteId);
             exit();
         }
 
@@ -384,8 +384,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $loginWebsiteId = (int) ($_SESSION['website'] ?? 1);
 
-                    if ($loginWebsiteId === 51) {
-                        redirect('index/51');
+                    if (in_array($loginWebsiteId, [21, 51], true)) {
+                        redirect('index/' . $loginWebsiteId);
                         exit();
                     }
 

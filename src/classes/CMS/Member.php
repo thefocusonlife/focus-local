@@ -165,6 +165,7 @@ class Member
     {
         $params = [
             'website' => (int) ($member['website'] ?? 0),
+            'company_name' => null,
             'forename' => trim((string) ($member['forename'] ?? '')),
             'surname' => trim((string) ($member['surname'] ?? '')),
             'email' => trim((string) ($member['email'] ?? '')),
@@ -199,6 +200,24 @@ class Member
                 'Policy acceptance, version, and acceptance date are required.',
             );
         }
+
+        /*
+         * Company names are currently collected only for website 21.
+         * Other member-creation callers may omit this field.
+         */
+        if ($params['website'] === 21) {
+            $companyName = trim((string) ($member['company_name'] ?? ''));
+
+            $companyLength = function_exists('mb_strlen')
+                ? mb_strlen($companyName, 'UTF-8')
+                : strlen($companyName);
+
+            if ($companyLength > 150) {
+                throw new \InvalidArgumentException('Company name must not exceed 150 characters.');
+            }
+
+            $params['company_name'] = $companyName !== '' ? $companyName : null;
+        }
         $params['password'] = password_hash($params['password'], PASSWORD_DEFAULT);
 
         error_log('[MEMBER create] ENTERED create()');
@@ -213,6 +232,7 @@ class Member
             INSERT INTO member
                 (
                     website,
+                    company_name,
                     forename,
                     surname,
                     email,
@@ -235,6 +255,7 @@ class Member
             VALUES
                 (
                     :website,
+                    :company_name,
                     :forename,
                     :surname,
                     :email,
