@@ -63,6 +63,7 @@ $_SESSION['website'] = $websiteId;
 $_SESSION['websiteid'] = $websiteId;
 $_SESSION['menu_website'] = $websiteId;
 $_SESSION['menu_id'] = $menuId;
+$isGetFocused = $menuId === 50 || (int) ($menuRow['master_id'] ?? 0) === 50;
 
 /**
  * Logged-in member is optional context only.
@@ -135,12 +136,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $_SESSION['menu_website'] = $postWebsiteId;
     $_SESSION['menu_id'] = $postedMenuId;
 
+    $isGuestGetFocused = !$isLoggedIn
+        && ($postedMenuId === 50 || (int) ($postMenuRow['master_id'] ?? 0) === 50);
+
     /**
      * Persist sort override.
      */
     if ($chosenSorttypeId > 0) {
         // Website-global override used by index/landing pages
-        $_SESSION['sort_override_global'][$postWebsiteId] = $chosenSorttypeId;
+        if (!$isGuestGetFocused) {
+            $_SESSION['sort_override_global'][$postWebsiteId] = $chosenSorttypeId;
+        }
 
         // Legacy flat key support
         $_SESSION['sort_override_by_menu'][
@@ -165,26 +171,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $returnUrl = preg_replace('~^' . preg_quote(DOC_ROOT, '~') . '~', '', $returnUrl);
     $returnUrl = ltrim($returnUrl, '/');
 
-    /**
-     * Guest-vs-logged-in redirect behavior:
-     * - Guests always return to website landing page.
-     * - Logged-in users return to posted return if valid,
-     *   else last member menu,
-     *   else member/{id},
-     *   else website landing page.
-     */ $sessionMemberId = (int) ($_SESSION['id'] ?? 0);
-    $isLoggedIn = $sessionMemberId > 0 && $sessionMemberId !== 2;
-
-    $member = null;
-    if ($sessionMemberId > 0) {
-        $member = $cms->getMember()->get($sessionMemberId);
-        if (!$member) {
-            $isLoggedIn = false;
-            $member = null;
-        }
-    }
-
-    if (!$isLoggedIn) {
+    if ($isGuestGetFocused) {
+        $returnUrl = 'menu/' . $postedMenuId . '/';
+    } elseif (!$isLoggedIn) {
         $returnUrl = 'index/' . $postWebsiteId;
     } else {
         if ($returnUrl === '') {
@@ -235,6 +224,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pagelimit = $cms->getPagelimit()->getAll();
 $sorttype = $cms->getSorttype()->getByMenu($menuId);
 $activeSorttypeId = (int) $cms->getSorttype()->resolveForMenu($menuId, 0);
+if (!$isLoggedIn) {
+    $activeSorttypeId = $isGetFocused
+        ? $cms->getSorttype()->resolveGuestGetFocused($websiteId, $menuId)
+        : (int) ($_SESSION['sort_override_global'][$websiteId] ?? 1);
+}
+$data['use_active_sorttype'] = !$isLoggedIn;
 
 $data['member'] = $member;
 $data['current_pagelimit'] = (int) ($_SESSION['pagelimit'] ?? ($member['pagelimit'] ?? 200));
@@ -251,7 +246,7 @@ $data['website'] = $website;
 
 /**
  * Keep form return lightweight.
- * Logged-in users may post a member/menu return; guests are forced back to index/{websiteId} on submit.
+ * Guest submissions return to the page whose sort they changed.
  */
 $data['return_to'] = $_SERVER['HTTP_REFERER'] ?? 'menu/' . $menuId . '/';
 $data['return'] = $return;

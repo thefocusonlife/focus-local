@@ -85,7 +85,7 @@ class Story
             case 5:
                 return 'ORDER BY a.title DESC, a.id DESC';
 
-            case 6:
+            case Sorttype::STORY_ORDER_ID:
                 return 'ORDER BY
                 CASE WHEN a.storyorder IS NULL OR a.storyorder = 0 THEN 1 ELSE 0 END,
                 a.storyorder ASC,

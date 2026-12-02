@@ -29,8 +29,12 @@
 			<div class="form-group">
 				<label for="sorttype">Sort:</label>
 				<select name="sorttype" id="sorttype">
+					{% set selected_sorttype_id = active_sorttype_id %}
+					{% if member and not use_active_sorttype %}
+						{% set selected_sorttype_id = member.sorttype %}
+					{% endif %}
 					{% for st in sorttype %}
-						<option value="{{ st.id }}" {% if (member and st.id == member.sorttype) or (not member and st.id == active_sorttype_id) %} selected {% endif %}>
+						<option value="{{ st.id }}" {% if st.id == selected_sorttype_id %} selected {% endif %}>
 							{{ st.name }}
 							-
 							{{ st.sorttype }}

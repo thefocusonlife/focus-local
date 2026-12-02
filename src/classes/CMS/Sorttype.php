@@ -3,6 +3,8 @@ namespace PhpBook\CMS; // Declare namespace
 
 class Sorttype // Define Session class
 {
+    public const STORY_ORDER_ID = 6;
+
     public $id; // Store sorttype id
     public $name;
     public $sorttype;
@@ -95,6 +97,14 @@ class Sorttype // Define Session class
         // Otherwise fall back to the lowest id available
         $row = $this->db->runSql('SELECT id FROM sorttype ORDER BY id ASC LIMIT 1;')->fetch();
         return $row && isset($row['id']) ? (int) $row['id'] : 2;
+    }
+
+    public function resolveGuestGetFocused(int $websiteId, int $menuId): int
+    {
+        // This default is a supported Story query mode even without a matching sorttype row.
+        $selectedId = (int) ($_SESSION['sort_override'][$websiteId][$menuId] ?? 0);
+
+        return $selectedId > 0 ? $selectedId : self::STORY_ORDER_ID;
     }
 
     public function resolveForMenu(int $menuId, int $preferredSorttypeId = 0): int

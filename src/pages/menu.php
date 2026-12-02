@@ -142,93 +142,21 @@ if ($member) {
 $data['menu'] = $menu;
 $data['section'] = (int) $menu['id'];
 
-// ---- Menu-scoped sort wiring ----
-$menuId = (int) ($menu['id'] ?? 0);
-$canonicalMenuId = (int) ($menu['master_id'] ?? $menuId);
-
-$memberSorttypeId = is_array($member) && isset($member['sorttype']) ? (int) $member['sorttype'] : 0;
-
-// Prefer menu-scoped session sort if present, then session global, then member setting
-// ------------------------------------------------------------
-$websiteId = (int) ($website['id'] ?? ($_SESSION['website'] ?? 0));
-$key = $websiteId . ':' . $menuId;
-
-// Preferred sort comes from the same session key that sort.php writes
-$websiteId = (int) ($_SESSION['website'] ?? 0);
-
-// Per-website, per-menu override
-$preferredSorttypeId = (int) ($_SESSION['sort_override'][$websiteId][$menuId] ?? 0);
-
-// Menu-level default (new)
-$menuDefaultSorttypeId = (int) ($menu['default_sorttype_id'] ?? 0);
-
-if ((int) ($_SESSION['id'] ?? 0) === 2 && (int) $menuId === 50) {
-    $menuDefaultSorttypeId = 5;
-}
-
-// Feed resolver: session override wins, else menu default
-$preferredIn = $preferredSorttypeId ?: $menuDefaultSorttypeId;
-
-$resolvedSorttypeId = (int) $cms->getSorttype()->resolveForMenu($menuId, $preferredIn);
-$data['active_sorttype_id'] = $resolvedSorttypeId;
-
-// ---- Story account filter: only apply viewer filter for member-owned menus ----
-$menuAccountId = (int) ($menu['account_id'] ?? 0);
 $storyAccountFilter = $menuAccountId > 0 ? $menuAccountId : null;
+$sorttypes = $cms->getSorttype();
+$isGuestGetFocused = ($sessionId === 0 || $sessionId === 2) && ($menuId === 50 || $canonicalMenuId === 50);
 
-// ---- Page limit (member or guest default) ----
-$pageLimit = (int) ($_SESSION['pagelimit'] ?? ($member['pagelimit'] ?? 100));
-
-$menuId = (int) ($menu['id'] ?? 0);
-$masterMenuId = (int) ($menu['master_id'] ?? 0);
-
-// Stories live on website 1
-$storyMenuId = $masterMenuId > 0 ? $masterMenuId : $menuId;
-$crossWebsite = true;
-$uiWebsiteId = (int) ($menu['website'] ?? ($_SESSION['website'] ?? 0));
-$menuAccountId = (int) ($menu['account_id'] ?? 0);
-
-// UberAdmin menus always source stories from website 1
-$storyWebsiteId = $menuAccountId === 1 ? 1 : $uiWebsiteId;
-
-// Sort defaults/overrides are per LOCAL menu row
-if ((int) $resolvedSorttypeId === 0) {
-    $resolvedSorttypeId = (int) $cms->getSorttype()->resolveForMenu($menuId, 0);
-    $data['active_sorttype_id'] = $resolvedSorttypeId;
-}
+$resolvedSorttypeId = $isGuestGetFocused
+    ? $sorttypes->resolveGuestGetFocused($websiteId, $menuId)
+    : $sorttypes->resolveForMenu($menuId, $menuDefaultSorttypeId);
+$data['active_sorttype_id'] = $resolvedSorttypeId;
 
 if (defined('TFOL_ROUTE_DEBUG') && TFOL_ROUTE_DEBUG) {
     $data['_debug_sort'] = [
-        'menuId' => $menuId ?? null,
-        'preferredSorttypeId' => $preferredSorttypeId ?? null,
-        'resolvedSorttypeId' => $resolvedSorttypeId ?? null,
+        'menuId' => $menuId,
+        'resolvedSorttypeId' => $resolvedSorttypeId,
     ];
 }
-
-// ------------------------------------------------------------
-// Sort selection (menu-based)
-// Priority: menu-scoped session -> global session -> member pref -> 0
-// ------------------------------------------------------------
-$websiteId = (int) ($website['id'] ?? ($_SESSION['website'] ?? 0));
-$key = $websiteId . ':' . $menuId;
-
-// Preferred sort comes from the same session key that sort.php writes
-$websiteId = (int) ($_SESSION['website'] ?? 0);
-
-// Per-website, per-menu override--guard against empty sort_override
-$menuDefaultSorttypeId = (int) ($menu['default_sorttype_id'] ?? 0);
-
-if ((int) ($_SESSION['id'] ?? 0) === 2 && (int) $menuId === 50) {
-    $menuDefaultSorttypeId = 5;
-}
-
-$preferredSorttypeId =
-    (int) ($_SESSION['sort_override'][$websiteId][$menuId] ?? $menuDefaultSorttypeId);
-$resolvedSorttypeId = (int) $cms->getSorttype()->resolveForMenu($menuId, $preferredSorttypeId);
-$data['active_sorttype_id'] = $resolvedSorttypeId;
-
-$viewerId = (int) ($_SESSION['id'] ?? 0);
-$memberFilter = $viewerId > 0 ? $viewerId : null;
 
 $published = $published ?? 1;
 $crossWebsite = false;
