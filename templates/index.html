@@ -845,8 +845,20 @@
 								<a href="{{ doc_root }}bicycle-guide?website=44">📘 Guide</a>
 							</li>
 
-							<li>
-								🌐
+              <li>
+                <a href="{{ doc_root }}story/2131/cobc-video-tutorials">
+                  <span aria-hidden="true">🎬</span> Tutorials
+                </a>
+              </li>
+              {% if session.role|default('guest') in ['admin', 'uber'] %}
+              <li>
+                  <a href="{{ doc_root }}admin/ride_report">
+                      📊 Ride Statistics Report
+                 </a>
+             </li>
+          {% endif %}
+
+              <li>
 								<a href="{{ doc_root }}bicycle-resources?website=44">
 									Resources
 								</a>

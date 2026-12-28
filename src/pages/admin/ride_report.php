@@ -5,14 +5,40 @@ include APP_ROOT . '/src/pages/menu-path.php';
 require_once APP_ROOT . '/src/security/guard.php';
 guardMember();
 
-is_admin($session->role);
+/**
+ * COBC Ride Statistics Report authorization.
+ *
+ * Uber Admin: unrestricted website access.
+ * Admin: must belong to Website 44.
+ * All other roles: access denied.
+ */
+$role = (string) ($session->role ?? 'guest');
 
-$member = $cms->getMember()->get($_SESSION['id']);
-if (!$_SESSION['id']) {
-    $website = $cms->getWebsite()->getByID(1);
-} else {
-    $website = $cms->getWebsite()->getByID($member['website']);
+if (!is_admin($role)) {
+    http_response_code(403);
+    exit('Access denied.');
 }
+
+$member = $cms->getMember()->get((int) ($_SESSION['id'] ?? 0));
+
+if (!$member) {
+    http_response_code(403);
+    exit('Access denied.');
+}
+
+$isUber = $role === 'uber' || ($role === 'admin' && (int) $member['id'] === 1);
+
+$isCobcMember = (int) ($member['website'] ?? 0) === 44;
+
+if (!$isUber && !$isCobcMember) {
+    http_response_code(403);
+    exit('Access denied.');
+}
+
+/**
+ * Report always uses COBC website context.
+ */
+$website = $cms->getWebsite()->getByID(44);
 
 if (!$website || (int) ($website['id'] ?? 0) !== 44) {
     http_response_code(403);
