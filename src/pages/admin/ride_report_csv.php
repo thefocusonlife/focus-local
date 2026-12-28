@@ -38,7 +38,7 @@ if (!$member) {
     http_response_code(403);
     exit('Access denied.');
 }
-$isUber = $role === 'uber' || ($role === 'admin' && (int) $member['id'] === 1);
+$isUber = (int) ($member['isUberAdmin'] ?? 0) === 1;
 
 $isCobcMember = (int) ($member['website'] ?? 0) === 44;
 
